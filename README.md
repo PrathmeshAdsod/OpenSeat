@@ -6,17 +6,25 @@ OpenSeat helps multi-room event teams build a programme and keep it workable as 
 
 [![OpenSeat adaptive event management film cover](delivery/OpenSeat-Adaptive-Event-Management-cover.jpg)](https://www.youtube.com/watch?v=oTb4amfzIdE)
 
-## What OpenSeat does
+## Who OpenSeat is for
 
-| Who | What they can do |
+The intended customer is the producer of a single-day conference or workshop with several rooms, shared equipment and access commitments. A room closure affects the speaker, the service provider and everyone planning to attend. OpenSeat lets the producer check those commitments together before announcing a replacement.
+
+| Role | What they use OpenSeat for |
 | --- | --- |
 | Event producer | Create a private event, build the programme, invite the team, review requests and publish a validated room or time change. |
-| Venue or service provider | Report a disruption and propose coverage for an assigned service. The organizer reviews the proposed hours. |
+| Venue or AV service provider | Report a disruption and propose coverage for an assigned service, such as a projection cart. The organizer reviews the proposed hours. |
 | Attendee | Join by invitation, review the programme, save a personal itinerary and choose which accommodation request to share. |
+
+## What OpenSeat does
 
 In the film, *Designing walkable streets* moves from Atlas Hall to River Studio. The organizer keeps the projection cart booked for 11:30. In a separate account, the attendee sees the previous room, the new room and the confirmed step-free access on the same ticket. [English transcript](delivery/OpenSeat-Adaptive-Event-Management-script.md) · [Timed captions](delivery/OpenSeat-Adaptive-Event-Management.en.srt)
 
 ![City Design Forum organizer-to-attendee handoff](docs/screenshots/organizer-attendee-handoff.gif)
+
+## What we built during the hackathon
+
+We built the event workspace, account and invitation flows, provider coverage review, private itinerary planner and room-change workflow. Two Firebase AI Logic calls serve different audiences. An attendee can interpret a private note on device, and an organizer can review a cloud interpretation of a shared venue notice. The scheduling engine checks what the team can deliver before a change is published. Clearframe’s Firebase setup and device-testing approach informed this work. [Implementation and prior-work disclosures](THIRD_PARTY.md)
 
 ## Run your own event
 
@@ -52,6 +60,10 @@ Keep the organizer and participant passes open side by side to see one action pr
 The November 30 release passed nine domain tests, nine Firestore rules tests and nine Chrome journeys. The journeys covered local emulators and the public deployment, including registration, cross-account updates, concurrent edits and cached offline use. Separate hosted checks exercised on-device inference with the network disconnected and cloud inference from a new organizer account. [Results, qualifications and reproduction](docs/VERIFICATION.md) · [CI workflow](.github/workflows/verify.yml)
 
 The City Design Forum scenes use the production build with three accounts on Firebase emulators. The film labels the hosted AI recordings and the hosted Assembly Forum judge workspace. All event records shown were created for demonstration.
+
+## Next milestone
+
+The proposed pilot is one multi-room event with a producer and their venue team. We want to measure how long it takes to get from a closure notice to a published move, how many confirmed commitments the move preserves, and whether affected attendees can follow the revised plan. These are questions for the pilot. The release tests above cover the software workflows.
 
 ## Run locally
 
