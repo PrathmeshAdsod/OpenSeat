@@ -20,6 +20,14 @@ OpenSeat helps event organizers keep accessibility commitments when a schedule c
 - Open **Private preferences** to interpret a note locally or enter your preferences manually. Review the proposed fields and save. **My itinerary** evaluates confirmed facilities, topic fit, available hours and transition time.
 - Under **Operations**, organizers can review requests, interpret venue messages with cloud Gemini, compare feasible moves and publish. Providers can submit updates and propose coverage for their assigned services.
 
+### Follow one room change
+
+W3C’s accessible-event guidance asks organizers to allow enough time to move between rooms and coordinate with captioners. Those commitments can change whether someone can attend the next session. [W3C accessibility guidance for events](https://www.w3.org/WAI/teach-advocate/accessible-presentations/)
+
+In the hosted walkthrough, an attendee saved the robotics session and shared a caption request. The organizer confirmed it, reviewed a closure at Tide Studio and moved the session to North Gallery. The attendee’s open pass showed the new room, the previous room and the caption confirmation together. To see the handoff in your own copy, keep the organizer and participant passes open side by side. [Walkthrough](docs/JUDGING.md) · [Recorded verification](docs/VERIFICATION.md)
+
+![Attendee pass for Robotics in public life at 11:30 in North Gallery, previously Tide Studio, with live captions confirmed](docs/screenshots/itinerary.png)
+
 ## How to inspect the implementation
 
 | Product decision | Implementation and evidence |
