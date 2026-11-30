@@ -4,7 +4,7 @@
 A private event companion that checks whether the next room, time and service plan will still work for each attendee.
 
 **Platform**  
-Web / Chrome. [Watch the public demonstration](https://www.youtube.com/watch?v=61-5qOKczUE) � [Try the app](https://openseat-forum-2026.web.app) · [Source](https://github.com/PrathmeshAdsod/OpenSeat) · [Judge access](JUDGING.md)
+Web / Chrome. [Watch the public demonstration](https://www.youtube.com/watch?v=61-5qOKczUE) · [Try the app](https://openseat-forum-2026.web.app) · [Source](https://github.com/PrathmeshAdsod/OpenSeat) · [Judge access](JUDGING.md)
 
 ## Inspiration
 

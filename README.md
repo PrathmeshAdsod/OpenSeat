@@ -2,7 +2,7 @@
 
 An organizer moves a robotics lab. An attendee who needs captions can immediately see whether the new room still works for them. OpenSeat connects those two decisions while keeping the attendee’s original note on their device.
 
-**[Watch the 1:47 film](https://www.youtube.com/watch?v=61-5qOKczUE) � [Open the hosted application](https://openseat-forum-2026.web.app) · [Judge walkthrough](docs/JUDGING.md) · [Architecture and privacy](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Submission materials](docs/SUBMISSION.md)**
+**[Watch the 1:47 film](https://www.youtube.com/watch?v=61-5qOKczUE) · [Open the hosted application](https://openseat-forum-2026.web.app) · [Judge walkthrough](docs/JUDGING.md) · [Architecture and privacy](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Submission materials](docs/SUBMISSION.md)**
 
 ![OpenSeat event discovery](docs/screenshots/discovery.png)
 
