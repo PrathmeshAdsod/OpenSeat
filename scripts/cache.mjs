@@ -5,7 +5,7 @@ const files = [
   "/",
   "/index.html",
   "/device.html",
-  "/assembly.webp",
+  "/backstage-seats.webp",
   "/mark.svg",
   ...assets,
 ];

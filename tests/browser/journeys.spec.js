@@ -10,7 +10,7 @@ const capture = async (page, name) => {
   if (process.env.OPENSEAT_CAPTURE) {
     await page.evaluate(async () => {
       await Promise.allSettled([...document.images].map((i) => i.decode()));
-      await document.fonts.load("40px Instrument Serif");
+      await document.fonts.load('700 40px "Bricolage Grotesque Variable"');
       await document.fonts.ready;
     });
     await mkdir("docs/screenshots", { recursive: true });
@@ -101,6 +101,11 @@ test("isolated guest, privacy review, closure, publication and itinerary reasses
   await expect(
     page.getByText("Your programme changed", { exact: true }),
   ).toBeVisible();
+  const pass = page.getByRole("article", { name: "Featured session" });
+  await expect(pass.getByText("Previously Tide Studio")).toBeVisible();
+  await expect(pass.getByText("North Gallery", { exact: true })).toBeVisible();
+  await expect(pass.getByText("Live captions confirmed")).toBeVisible();
+  await capture(page, "itinerary");
   await tab(page, "Mark changes reviewed");
   await tab(page, "Updates");
   await expect(

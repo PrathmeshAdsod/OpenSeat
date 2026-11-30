@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onIdTokenChanged } from "firebase/auth";
 import { Plus, Ticket, ArrowUpRight, LogOut, CalendarDays } from "lucide-react";
 import * as api from "./backend";
 import { Landing, Access } from "./Landing";
@@ -67,7 +67,7 @@ export default function App() {
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
-  useEffect(() => onAuthStateChanged(api.auth, (u) => setUser(u)), []);
+  useEffect(() => onIdTokenChanged(api.auth, (u) => setUser(u)), []);
   useEffect(() => {
     const pass = new URLSearchParams(location.search).get("pass");
     if (pass && api.passEvent === pass) {
@@ -102,20 +102,34 @@ export default function App() {
       select(typeof s === "string" ? s : "");
       open(await api.createEvent({}, true));
     });
+  const [pendingJoin, setPendingJoin] = useState(false);
   const startJoin = (id) => {
     setJoin(id);
-    if (!user) show("register");
-    else show("join");
+    if (!user || user.isAnonymous) {
+      setPendingJoin(true);
+      show("register");
+    } else show("join");
   };
   const done = () => {
-    desk();
-    if (joinId) setTimeout(() => show("join"), 50);
+    const requested = route();
+    if (joinId || pendingJoin) go("join");
+    else if (
+      requested.get("view") === "event" &&
+      /^[a-zA-Z0-9_-]{16,80}$/.test(requested.get("event") || "")
+    )
+      open(requested.get("event"));
+    else desk();
+    setPendingJoin(false);
   };
   useEffect(() => {
-    if (user && joinId && new URLSearchParams(location.search).has("join")) {
+    if (
+      user &&
+      !user.isAnonymous &&
+      joinId &&
+      new URLSearchParams(location.search).has("join")
+    ) {
       history.replaceState(null, "", location.pathname + location.hash);
-      desk();
-      setTimeout(() => show("join"), 50);
+      go("join");
     }
   }, [user?.uid]);
   const event = path.get("event"),
@@ -146,6 +160,7 @@ export default function App() {
           user={user}
           openAuth={show}
           openDesk={desk}
+          openJoin={() => startJoin("")}
           explore={explore}
           busy={t.busy}
           error={t.error || error}
@@ -195,6 +210,11 @@ export default function App() {
               <button className="primary" onClick={() => show("create")}>
                 <Plus size={16} /> Create an event
               </button>
+              {user.isAnonymous && (
+                <button className="secondary" onClick={() => show("register")}>
+                  Create a permanent account
+                </button>
+              )}
               <button
                 className="secondary"
                 onClick={() => {
@@ -253,7 +273,14 @@ export default function App() {
         </>
       )}
       {["signin", "register"].includes(modal) && (
-        <Access type={modal} onDone={done} close={() => show("")} />
+        <Access
+          type={modal}
+          onDone={done}
+          close={() => {
+            show("");
+            setPendingJoin(false);
+          }}
+        />
       )}
       {modal === "create" && user && (
         <EventForm
@@ -265,7 +292,7 @@ export default function App() {
           close={() => show("")}
         />
       )}
-      {modal === "join" && user && (
+      {(modal === "join" || view === "join") && user && (
         <JoinForm
           code={joinId}
           open={(e) => {
@@ -273,7 +300,10 @@ export default function App() {
             select("");
             open(e);
           }}
-          close={() => show("")}
+          close={() => {
+            setJoin("");
+            desk();
+          }}
         />
       )}
       {!user && joinId && !modal && (

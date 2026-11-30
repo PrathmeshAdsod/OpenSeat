@@ -90,6 +90,7 @@ export function EntityEditor({ type, existing, p, event, close }) {
           singular[type] +
           " · " +
           (v.name || v.title || v.reason),
+        existing ? {} : { insert: { collection: type, id: v.id } },
       );
       close();
     });

@@ -1,0 +1,36 @@
+name: Verify OpenSeat
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm install --global firebase-tools@15.19.0
+      - name: Exercise Firebase rules and Chrome journeys with local emulators
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5178 --strictPort > "$RUNNER_TEMP/openseat-vite.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5178/ > /dev/null
+          firebase emulators:exec --only auth,firestore --project demo-openseat "node --test tests/rules.test.js && npm run test:e2e"

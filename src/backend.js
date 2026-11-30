@@ -9,6 +9,8 @@ import {
   browserSessionPersistence,
   connectAuthEmulator,
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  linkWithCredential,
   signInWithEmailAndPassword,
   signInAnonymously,
   signOut,
@@ -28,12 +30,20 @@ import {
   updateDoc,
   addDoc,
   deleteDoc,
+  deleteField,
   runTransaction,
   writeBatch,
   serverTimestamp,
   limit,
 } from "firebase/firestore";
-import { uid, emptyProgramme, validateProgramme, issues, byId } from "./domain";
+import {
+  uid,
+  emptyProgramme,
+  validateProgramme,
+  issues,
+  byId,
+  facilityEvidence,
+} from "./domain";
 import { sampleMeta, sampleProgramme } from "./sample";
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const config = local
@@ -71,7 +81,10 @@ if (local) {
   connectFirestoreEmulator(db, "127.0.0.1", 8380);
 }
 export const signIn = (e, p) => signInWithEmailAndPassword(auth, e, p);
-export const register = (e, p) => createUserWithEmailAndPassword(auth, e, p);
+export const register = (e, p) =>
+  auth.currentUser?.isAnonymous
+    ? linkWithCredential(auth.currentUser, EmailAuthProvider.credential(e, p))
+    : createUserWithEmailAndPassword(auth, e, p);
 export const guest = () => auth.currentUser || signInAnonymously(auth);
 export const reset = (e) => sendPasswordResetEmail(auth, e);
 export async function logout() {
@@ -117,7 +130,19 @@ export const watchProgramme = (e, cb, fail) =>
   onSnapshot(
     prog(e),
     (s) => {
-      if (s.exists()) cb(s.data());
+      if (!s.exists()) return;
+      const programme = s.data();
+      try {
+        validateProgramme(programme);
+      } catch {
+        fail(
+          new Error(
+            "This programme contains invalid records. Contact the event organizer.",
+          ),
+        );
+        return;
+      }
+      cb(programme);
     },
     fail,
   );
@@ -182,15 +207,31 @@ export const sendMessage = (e, text) =>
     time: serverTimestamp(),
   });
 export function sendRequest(e, session, facility, id = uid()) {
-  return setDoc(eref(e, "requests", id), {
-    uid: auth.currentUser.uid,
-    session,
-    facility,
-    status: "Requested",
+  const userId = auth.currentUser.uid;
+  return runTransaction(db, async (tx) => {
+    const programme = (await tx.get(prog(e))).data();
+    const sessionIndex = programme.sessions.findIndex((s) => s.id === session);
+    if (sessionIndex < 0)
+      throw Error(
+        "This session is no longer available. Choose another session.",
+      );
+    tx.set(eref(e, "requests", id), {
+      uid: userId,
+      session,
+      sessionIndex,
+      facility,
+      status: "Requested",
+    });
   });
 }
 export const withdraw = (e, id) => deleteDoc(eref(e, "requests", id));
-export async function editProgramme(e, version, change, note, decision) {
+export async function editProgramme(
+  e,
+  version,
+  change,
+  note,
+  { decision, insert } = {},
+) {
   const requests = (
     await getDocs(
       query(
@@ -202,7 +243,12 @@ export async function editProgramme(e, version, change, note, decision) {
   await runTransaction(db, async (tx) => {
     const ref = prog(e),
       p = (await tx.get(ref)).data();
-    if (p.version !== version)
+    // Rebuild independent insertions against the latest revision. Existing records
+    // and decisions always require the revision the organizer actually reviewed.
+    if (
+      (insert && byId(p[insert.collection], insert.id)) ||
+      (!insert && p.version !== version)
+    )
       throw Error(
         "The programme changed. Review the latest version and try again.",
       );
@@ -218,6 +264,7 @@ export async function editProgramme(e, version, change, note, decision) {
           JSON.stringify([decision.session, decision.facility, decision.status])
       )
         throw Error("This request changed. Review it again.");
+      let changeStatus = { status: decision.next, evidence: deleteField() };
       if (decision.next === "Confirmed") {
         const session = byId(p.sessions, decision.session);
         if (
@@ -230,8 +277,16 @@ export async function editProgramme(e, version, change, note, decision) {
           throw Error(
             "The schedule cannot deliver this request yet. Update the room or service first.",
           );
+        const evidence = facilityEvidence(p, session, decision.facility);
+        if (!evidence)
+          throw Error("This facility has no current room or service coverage.");
+        changeStatus = {
+          status: decision.next,
+          sessionIndex: p.sessions.indexOf(session),
+          evidence,
+        };
       }
-      tx.update(r.ref, { status: decision.next });
+      tx.update(r.ref, changeStatus);
     }
     const next = change(structuredClone(p), requests);
     validateProgramme(next);
@@ -283,7 +338,10 @@ export async function acceptService(e, a) {
     item.start = a.start;
     item.end = a.end;
     validateProgramme(schedule);
-    tx.update(target, { state: "Accepted" });
+    tx.update(target, {
+      state: "Accepted",
+      serviceIndex: schedule.resources.indexOf(item),
+    });
     tx.set(prog(e), {
       ...schedule,
       version: schedule.version + 1,

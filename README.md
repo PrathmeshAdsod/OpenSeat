@@ -1,24 +1,42 @@
 # OpenSeat
 
-An organizer moves a robotics lab. An attendee who needs captions can immediately see whether the new room still works for them. OpenSeat connects those two decisions while keeping the attendee’s original note on their device.
+OpenSeat helps event organizers keep accessibility commitments when a schedule changes. When a room closes, an organizer can find a move that fits the speaker, audience and promised services. Each attendee’s browser checks the revised programme against their own saved day.
 
-**[Watch the 1:47 film](https://www.youtube.com/watch?v=61-5qOKczUE) · [Open the hosted application](https://openseat-forum-2026.web.app) · [Judge walkthrough](docs/JUDGING.md) · [Architecture and privacy](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Submission materials](docs/SUBMISSION.md)**
+**[Open OpenSeat](https://openseat-forum-2026.web.app) · [Try the judge walkthrough](docs/JUDGING.md) · [See verification](docs/VERIFICATION.md) · [View on Devpost](https://devpost.com/software/openseat-d80b1z)**
 
 ![OpenSeat event discovery](docs/screenshots/discovery.png)
 
-## Use it
+## Run your own event
+
+1. Choose **Create an account**, register with your email and password, then choose **Create an event**. Enter the organization, event date and venue. A new event starts with an empty programme and private membership.
+2. In **Venue & team**, add a room with its real capacity and facilities, add a speaker with their available hours, then add a session. Share the invitation code with an attendee. Public discovery is an explicit owner setting.
+3. The attendee chooses **Join with a code**, signs in or registers, sets a display name and opens the shared programme. They can plan privately, save sessions and share a specific accommodation request. Updates arrive through Firestore. **My events** reopens the workspace after sign-out and sign-in.
+4. In **Operations**, confirm a request, review an operational message or assign a provider. When a room closes, compare the feasible alternatives and publish the move. An affected attendee’s ticket shows the new details, previous room when known, and available accommodations.
+
+## Explore Assembly Forum
 
 - Choose **Explore sample event** for an isolated, editable copy of Assembly Forum. It contains eight fictional sessions, four rooms, five speakers and a captioning service. Use **Venue & team → Open participant pass** to enter the same event through a separate attendee identity.
-- Choose **Get started** to create a persistent email account. Create an organization and event, or join an event using its invitation code. Owners can list ordinary events in discovery and manage team roles.
+- A guest can choose **My events → Create a permanent account** to attach an email and password to the same Firebase identity and keep their existing workspaces.
 - Open **Private preferences** to interpret a note locally or enter your preferences manually. Review the proposed fields and save. **My itinerary** evaluates confirmed facilities, topic fit, available hours and transition time.
 - Under **Operations**, organizers can review requests, interpret venue messages with cloud Gemini, compare feasible moves and publish. Providers can submit updates and propose coverage for their assigned services.
+
+## How to inspect the implementation
+
+| Product decision | Implementation and evidence |
+| --- | --- |
+| Keep attendee notes private | A network-blocked frame calls Firebase AI Logic with `ONLY_ON_DEVICE`. An editable form works without a local model. [Device code](src/device.js) · [Recorded real runs](docs/ai-evidence.json) |
+| Interpret a shared venue update | The organizer reviews the shared context before a separate `ONLY_IN_CLOUD` call. Proposed windows include a source quote for human review. [Cloud code](src/intelligence.js) |
+| Check a feasible move | The scheduling engine checks occupancy, speaker and service hours, capacity, explicit closures and confirmed requests. The personal planner uses weighted interval scheduling. [Engine](src/domain.js) · [Tests](tests/domain.test.js) |
+| Publish across accounts | Firebase Auth identifies members. Firestore rules enforce role permissions, facility evidence on confirmation and atomic service acceptance. Transactions handle concurrent edits. [Rules](firestore.rules) · [Transactions](src/backend.js) · [Browser journeys](tests/browser) |
+
+[Architecture and trust boundaries](docs/ARCHITECTURE.md) · [Original demonstration film](https://www.youtube.com/watch?v=61-5qOKczUE) · [Submission materials](docs/SUBMISSION.md)
 
 ## Run locally
 
 Use Node.js 24, npm, Java 21 or later, and the Firebase CLI. The local hosts use Auth and Firestore emulators automatically. A production origin reads its Web SDK configuration from Firebase Hosting.
 
 ```powershell
-npm ci --legacy-peer-deps
+npm ci
 npm install -g firebase-tools@15.19.0
 firebase emulators:start --only "auth,firestore" --project demo-openseat
 ```
@@ -34,7 +52,7 @@ npm run test:e2e
 npm run build
 ```
 
-The rules command starts its own emulator. If it is already running on port 8380, run `node --test tests/rules.test.js` directly. Chrome journey tests expect the local dev server and both emulators. Set `OPENSEAT_URL` to test a dedicated hosted deployment. Each test creates its own event. See [live inference qualification](docs/VERIFICATION.md).
+The rules command starts its own emulator. If it is already running on port 8380, run `node --test tests/rules.test.js` directly. Chrome journeys need Chrome installed, the local dev server on port 5178 and both emulators. Set `OPENSEAT_URL` to test an authorized hosted deployment. Hosted tests create real Firebase test accounts and private events, including temporary guest events. The GitHub workflow runs against local emulators and requires no Firebase credentials. Live inference is checked on a separate model-equipped device. [CI workflow](.github/workflows/verify.yml) · [Live inference qualification](docs/VERIFICATION.md)
 
 To host your own instance:
 

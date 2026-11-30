@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Wrench,
   TriangleAlert,
@@ -34,7 +34,10 @@ export function Resolution({ event, p, session, requests, close }) {
   const [version] = useState(p.version),
     [selected, setSelected] = useState(0),
     t = useTask(),
-    opts = candidates(p, session, requests),
+    opts = useMemo(
+      () => candidates(p, session, requests),
+      [p, session, requests],
+    ),
     room = (id) => byId(p.rooms, id)?.name;
   const publish = () =>
     t.run(async () => {
@@ -259,7 +262,9 @@ export function Operations({
     .filter((x) => x.why.length);
   const decision = (r, next) =>
     t.run(async () => {
-      await editProgramme(event, p.version, (n) => n, "", { ...r, next });
+      await editProgramme(event, p.version, (n) => n, "", {
+        decision: { ...r, next },
+      });
       setAck("Request updated.");
     });
   const clear = (b) =>
@@ -320,7 +325,11 @@ export function Operations({
                   <div className="conflict" key={s.id}>
                     <div>
                       <strong>{s.title}</strong>
-                      <p>{why.join(" ")}</p>
+                      <ul className="conflictReasons">
+                        {why.map((reason) => (
+                          <li key={reason}>{reason}</li>
+                        ))}
+                      </ul>
                     </div>
                     <button className="secondary" onClick={() => resolve(s)}>
                       Compare changes

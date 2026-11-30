@@ -11,6 +11,9 @@ service cloud.firestore {
   function ops(e){return signed() && role(e) in ['owner','organizer'];}
   function label(s,n){return s is string && s.size()>0 && s.size()<=n;}
   function facility(f){return f in ['Live captions','Step-free access','Quiet space','Hearing loop','Projection'];}
+  function programmePath(e){return /databases/$(database)/documents/events/$(e)/shared/programme;}
+  function revisionAdvanced(e){return getAfter(programmePath(e)).data.version == get(programmePath(e)).data.version + 1;}
+  function validIndex(i, rows){return i is int && i>=0 && i<rows.size();}
   match /orgs/{id} {
    allow read: if signed() && resource.data.owner==request.auth.uid;
    allow create: if signed() && request.resource.data.keys().hasOnly(['owner','name']) && self(request.resource.data.owner) && label(request.resource.data.name,100);
@@ -22,7 +25,7 @@ service cloud.firestore {
   }
   match /directory/{e} {
    allow read: if true;
-   allow create,update: if owner(e) && request.resource.data.keys().hasAll(['title','date','venue','description','organization']) && request.resource.data.keys().hasOnly(['title','date','venue','description','organization']) && request.resource.data.diff(getAfter(eventPath(e)).data).changedKeys().size()==0;
+   allow create,update: if owner(e) && getAfter(eventPath(e)).data.sample==false && request.resource.data.keys().hasAll(['title','date','venue','description','organization']) && request.resource.data.keys().hasOnly(['title','date','venue','description','organization']) && request.resource.data.diff(getAfter(eventPath(e)).data).changedKeys().size()==0;
    allow delete: if owner(e);
   }
   match /events/{e} {
@@ -42,17 +45,40 @@ service cloud.firestore {
     allow update: if ops(e) && programme() && request.resource.data.version==resource.data.version+1;
    }
    match /requests/{id} {
-    function valid(){let d=request.resource.data;return d.keys().hasOnly(['uid','session','facility','status']) && label(d.session,64) && facility(d.facility);}
+    function knownSession(p,d){return validIndex(d.sessionIndex,p.sessions) && p.sessions[d.sessionIndex].id==d.session;}
+    function requestFields(d){return d.keys().hasOnly(['uid','session','facility','status','sessionIndex']) && label(d.session,64) && facility(d.facility);}
+    function facilitySource(p,s,d){
+     let v=d.evidence;
+     return v is map && v.keys().hasOnly(['roomIndex','serviceIndex'])
+      && validIndex(v.roomIndex,p.rooms) && p.rooms[v.roomIndex].id==s.room
+      && (v.serviceIndex==-1 && d.facility in p.rooms[v.roomIndex].facilities ||
+       validIndex(v.serviceIndex,p.resources) && p.resources[v.serviceIndex].id in s.resources
+       && p.resources[v.serviceIndex].facility==d.facility && p.resources[v.serviceIndex].start<=s.start
+       && p.resources[v.serviceIndex].end>=s.start+s.duration);
+    }
+    function share(){let d=request.resource.data;return requestFields(d) && self(d.uid) && d.status=='Requested' && knownSession(get(programmePath(e)).data,d);}
+    function decision(){
+     let d=request.resource.data;
+     let p=getAfter(programmePath(e)).data;
+     return d.diff(resource.data).affectedKeys().hasOnly(['status','sessionIndex','evidence']) && revisionAdvanced(e)
+      && (d.status=='Needs review' && !('evidence' in d) || d.status=='Confirmed' && knownSession(p,d) && facilitySource(p,p.sessions[d.sessionIndex],d));
+    }
     allow read: if ops(e) || (member(e) && self(resource.data.uid));
-    allow create: if member(e) && valid() && self(request.resource.data.uid) && request.resource.data.status=='Requested';
-    allow update: if member(e) && valid() && request.resource.data.uid==resource.data.uid && ((self(resource.data.uid) && request.resource.data.status=='Requested') || (ops(e) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['Confirmed','Needs review'] && getAfter(/databases/$(database)/documents/events/$(e)/shared/programme).data.version==get(/databases/$(database)/documents/events/$(e)/shared/programme).data.version+1));
+    allow create: if member(e) && share();
+    allow update: if member(e) && (self(resource.data.uid) && share() || ops(e) && decision());
     allow delete: if member(e) && self(resource.data.uid);
    }
    match /serviceAssignments/{id} {
-    function validWindow(){let d=request.resource.data;return d.keys().hasOnly(['providerUid','start','end','state']) && d.start is int && d.end is int && d.start>=0 && d.end<=1440 && d.end>d.start && d.state in ['Assigned','Proposed','Accepted'];}
+    function validWindow(){let d=request.resource.data;return d.keys().hasOnly(['providerUid','start','end','state','serviceIndex']) && d.start is int && d.end is int && d.start>=0 && d.end<=1440 && d.end>d.start;}
+    function matchesPublished(){let d=request.resource.data;let services=getAfter(programmePath(e)).data.resources;
+     return validIndex(d.serviceIndex,services) && services[d.serviceIndex].id==id
+      && services[d.serviceIndex].start==d.start && services[d.serviceIndex].end==d.end;}
     allow read: if ops(e) || (member(e) && role(e)=='provider' && self(resource.data.providerUid));
-    allow create,update: if ops(e) && validWindow() && get(memberPath(e,request.resource.data.providerUid)).data.role=='provider';
-    allow update: if member(e) && role(e)=='provider' && self(resource.data.providerUid) && validWindow() && request.resource.data.providerUid==resource.data.providerUid && request.resource.data.state=='Proposed';
+    allow create,update: if ops(e) && validWindow() && request.resource.data.state=='Assigned' && get(memberPath(e,request.resource.data.providerUid)).data.role=='provider';
+    allow update: if ops(e) && validWindow() && resource.data.state=='Proposed' && request.resource.data.state=='Accepted'
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','serviceIndex'])
+     && get(memberPath(e,resource.data.providerUid)).data.role=='provider' && revisionAdvanced(e) && matchesPublished();
+    allow update: if member(e) && role(e)=='provider' && self(resource.data.providerUid) && validWindow() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['start','end','state']) && request.resource.data.state=='Proposed';
    }
    match /messages/{id} {
     allow read: if ops(e) || (member(e) && role(e)=='provider' && self(resource.data.uid));

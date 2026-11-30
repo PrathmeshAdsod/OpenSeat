@@ -1,6 +1,6 @@
 {
   "origin": "https://openseat-forum-2026.web.app",
-  "checkedAt": "2026-11-30T03:57:03.566Z",
+  "checkedAt": "2026-11-30T05:15:13.072Z",
   "privateCases": [
     {
       "source": "ON_DEVICE",
@@ -31,7 +31,7 @@
   ],
   "cloud": {
     "source": "IN_CLOUD",
-    "summary": "Tide Studio is closed for ventilation repairs from 675 to 765 minutes, which conflicts with the 'robots' session scheduled there at 690. Also, confirmation is needed for the room supporting the robotics lab and its mobile captioning desk. Resolution: relocate the 'robots' session to another available room that has the required facilities and resources during that time window.",
+    "summary": "Tide Studio is unavailable from 675 to 765 minutes due to ventilation repairs, which conflicts with the 'robots' session scheduled in that room from 690 to 740. Additionally, the message seeks confirmation on room support for the robotics lab and mobile captioning desk. Resolution steps: Reschedule the 'robots' session to an available room such as Meridian Hall or North Gallery, and confirm facility requirements.",
     "proposals": "Unavailable windows to apply\nTide Studio · 11:15 – 12:45\nTide Studio will be closed for ventilation repairs from 11:15 to 12:45."
   },
   "browserVersion": "158.0.8127.37",

@@ -11,9 +11,9 @@ Open [the hosted site](https://openseat-forum-2026.web.app) in desktop Chrome an
 5. Open **Compare changes** for the lab. Inspect candidate rooms, service bookings and rejected alternatives. Publish a feasible move. In the participant tab, **My itinerary** shows which saved session changed, its new room and any private constraints that need attention.
 6. Try changing room capacity, adjusting speaker hours or overlapping another service. The alternatives and conflict explanations are calculated from your event. To test provider collaboration, set the participant’s role to **provider** in Event access, assign them a service in Operations, then propose hours from their tab and approve them as organizer.
 
-## Try a new event
+## Try a new event with ordinary accounts
 
-Create an email account, choose **Create an event**, and enter an organization, venue and event date. Add a room and a speaker in **Venue & team**, then create a session. An owner can choose **List in event discovery** or share an invitation link privately. Sign in from another browser to join, select sessions, and send a request. Only the owner changes roles or removes members. The sample participant shortcut is available inside fictional events.
+On the public landing page choose **Create an account** and register with email and password. Then choose **Create an event**, and enter an organization, venue and event date. Add a room and a speaker in **Venue & team**, then create a session. An owner can choose **List in event discovery** or share an invitation link privately. Sign in from another browser to join, select sessions, and send a request. Only the owner changes roles or removes members. The sample participant shortcut is available inside fictional events.
 
 ## Offline and Chrome support
 

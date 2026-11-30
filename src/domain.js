@@ -60,6 +60,10 @@ export const schemas = {
 };
 const unique = (a) => new Set(a.map((x) => x.id)).size === a.length;
 export function validateProgramme(p) {
+  z.number().int().nonnegative().parse(p.version);
+  z.array(z.object({ text: z.string().max(350), at: z.number().finite() }))
+    .max(80)
+    .parse(p.updates);
   for (const [type, schema] of Object.entries(schemas)) {
     const records = z.array(schema).max(160).parse(p[type]);
     if (!unique(records)) throw Error("Duplicate record identifiers.");
@@ -102,26 +106,59 @@ export const prefSchema = z
     until: minute,
   })
   .refine((p) => p.until > p.from, "End of day must follow start");
+function serviceAvailable(p, s, r) {
+  const end = s.start + s.duration;
+  return (
+    r.start <= s.start &&
+    r.end >= end &&
+    !p.blocks.some(
+      (b) =>
+        b.target === "resources" &&
+        b.targetId === r.id &&
+        overlap(s.start, end, b.start, b.end),
+    ) &&
+    !p.sessions.some(
+      (other) =>
+        other.id !== s.id &&
+        other.resources.includes(r.id) &&
+        overlap(s.start, end, other.start, other.start + other.duration),
+    )
+  );
+}
 export function supplied(p, s) {
+  const room = byId(p.rooms, s.room);
+  const closed = p.blocks.some(
+    (b) =>
+      b.target === "rooms" &&
+      b.targetId === s.room &&
+      overlap(s.start, s.start + s.duration, b.start, b.end),
+  );
+  if (closed) return [];
   return [
     ...new Set([
-      ...(byId(p.rooms, s.room)?.facilities || []),
+      ...(room?.facilities || []),
       ...p.resources
-        .filter(
-          (r) =>
-            s.resources.includes(r.id) &&
-            r.start <= s.start &&
-            r.end >= s.start + s.duration &&
-            !p.blocks.some(
-              (b) =>
-                b.target === "resources" &&
-                b.targetId === r.id &&
-                overlap(s.start, s.start + s.duration, b.start, b.end),
-            ),
-        )
+        .filter((r) => s.resources.includes(r.id) && serviceAvailable(p, s, r))
         .map((r) => r.facility),
     ]),
   ];
+}
+// Firestore can verify specific list positions without scanning an unbounded array in a rule.
+export function facilityEvidence(programme, session, facility) {
+  const roomIndex = programme.rooms.findIndex(
+    (room) => room.id === session.room,
+  );
+  if (roomIndex < 0 || !supplied(programme, session).includes(facility))
+    return null;
+  if (programme.rooms[roomIndex].facilities.includes(facility))
+    return { roomIndex, serviceIndex: -1 };
+  const serviceIndex = programme.resources.findIndex(
+    (r) =>
+      r.facility === facility &&
+      session.resources.includes(r.id) &&
+      serviceAvailable(programme, session, r),
+  );
+  return serviceIndex < 0 ? null : { roomIndex, serviceIndex };
 }
 export function issues(p, s, commitments = []) {
   const why = [],
@@ -173,10 +210,18 @@ export function issues(p, s, commitments = []) {
 export function candidates(p, s, requests = []) {
   const startTimes = new Set([
     s.start,
+    0,
+    1440 - s.duration,
     ...p.blocks.map((b) => b.end),
+    ...p.blocks.map((b) => b.start - s.duration),
     ...p.sessions.map((x) => x.start + x.duration),
+    ...p.sessions.map((x) => x.start - s.duration),
     ...p.resources.map((r) => r.start),
+    ...p.resources.map((r) => r.end - s.duration),
     ...p.speakers.filter((x) => x.id === s.speaker).map((x) => x.start),
+    ...p.speakers
+      .filter((x) => x.id === s.speaker)
+      .map((x) => x.end - s.duration),
   ]);
   for (
     let t = Math.max(0, s.start - 120);
@@ -195,43 +240,45 @@ export function candidates(p, s, requests = []) {
   const orderedTimes = [...startTimes].sort(
     (a, b) => Math.abs(a - s.start) - Math.abs(b - s.start) || a - b,
   );
-  for (const room of p.rooms)
-    for (const start of orderedTimes) {
-      if (start + s.duration > 1440) continue;
+  for (const start of orderedTimes) {
+    if (start < 0 || start + s.duration > 1440) continue;
+    if (
+      valid.length === 5 &&
+      invalid.length === 3 &&
+      Math.abs(start - s.start) >
+        Math.max(valid.at(-1).cost, invalid.at(-1).cost)
+    )
+      break;
+    const availableServices = p.resources.filter((r) =>
+      serviceAvailable(p, { ...s, start }, r),
+    );
+    for (const room of p.rooms) {
       const base = { ...s, room: room.id, start };
 
-      const portable = s.resources.filter(
-        (id) => !room.facilities.includes(byId(p.resources, id)?.facility),
+      const booked = availableServices.filter(
+        (r) =>
+          s.resources.includes(r.id) && !room.facilities.includes(r.facility),
       );
-      let sets =
-        portable.length === s.resources.length
-          ? [s.resources]
-          : [s.resources, portable];
-      for (const facility of new Set(
-        needs.filter((f) => !room.facilities.includes(f)),
-      )) {
-        const options = p.resources.filter(
-          (r) =>
-            r.facility === facility &&
-            r.start <= start &&
-            r.end >= start + s.duration,
+      // Each service supplies one facility. Choose an available booking for each missing facility.
+      const bookedFacilities = s.resources
+        .map((id) => byId(p.resources, id)?.facility)
+        .filter(Boolean);
+      let retainedBookings = true;
+      for (const facility of new Set([...needs, ...bookedFacilities])) {
+        if (
+          room.facilities.includes(facility) ||
+          booked.some((r) => r.facility === facility)
+        )
+          continue;
+        const replacement = availableServices.find(
+          (r) => r.facility === facility,
         );
-        sets = [
-          ...sets,
-          ...sets.flatMap((a) =>
-            options
-              .slice(0, 8)
-              .map((r) => [
-                ...new Set([
-                  ...a.filter(
-                    (id) => byId(p.resources, id)?.facility !== facility,
-                  ),
-                  r.id,
-                ]),
-              ]),
-          ),
-        ].slice(0, 48);
+        if (replacement) booked.push(replacement);
+        else if (bookedFacilities.includes(facility)) retainedBookings = false;
       }
+      const sets = retainedBookings
+        ? [s.resources, booked.map((r) => r.id)]
+        : [s.resources];
       const seen = new Set();
       for (const resources of sets) {
         const key = [...resources].sort().join(",");
@@ -264,6 +311,7 @@ export function candidates(p, s, requests = []) {
         if (group.length > max) group.pop();
       }
     }
+  }
   return { valid, invalid };
 }
 export function fit(p, s, prefs) {

@@ -106,7 +106,11 @@ test("request decision must advance programme revision atomically", async () => 
   );
   const batch = writeBatch(d);
   batch.update(doc(d, "events/example/shared/programme"), { version: 1 });
-  batch.update(doc(d, "events/example/requests/r"), { status: "Confirmed" });
+  batch.update(doc(d, "events/example/requests/r"), {
+    status: "Confirmed",
+    sessionIndex: 3,
+    evidence: { roomIndex: 1, serviceIndex: 0 },
+  });
   await assertSucceeds(batch.commit());
   await assertFails(deleteDoc(doc(db("p"), "events/example/requests/r")));
   await assertSucceeds(deleteDoc(doc(db("a"), "events/example/requests/r")));
@@ -130,7 +134,55 @@ test("only an assigned provider can propose hours and organizers accept them", a
   await assertFails(
     updateDoc(doc(db("p"), path), { start: 900, end: 780, state: "Proposed" }),
   );
-  await assertSucceeds(
-    updateDoc(doc(db("owner"), path), { state: "Accepted" }),
+  const owner = db("owner");
+  await assertFails(updateDoc(doc(owner, path), { state: "Accepted" }));
+  const ref = doc(owner, "events/example/shared/programme");
+  const current = (await getDoc(ref)).data();
+  const batch = writeBatch(owner);
+  batch.update(ref, {
+    version: current.version + 1,
+    resources: current.resources.map((r) =>
+      r.id === "caption" ? { ...r, end: 840 } : r,
+    ),
+  });
+  batch.update(doc(owner, path), { state: "Accepted", serviceIndex: 0 });
+  await assertSucceeds(batch.commit());
+});
+
+test("a request identifies its actual published session, including after programme reorder", async () => {
+  const d = db("a"),
+    ref = doc(d, "events/example/requests/real-session");
+  const request = {
+    uid: "a",
+    session: "robots",
+    sessionIndex: 3,
+    facility: "Quiet space",
+    status: "Requested",
+  };
+  await assertSucceeds(setDoc(ref, request));
+  await assertFails(setDoc(ref, { ...request, session: "missing" }));
+  await assertFails(setDoc(ref, { ...request, sessionIndex: 1 }));
+  await assertFails(
+    setDoc(ref, { ...request, note: "Extra private information" }),
   );
+});
+
+test("confirming requires a matching room facility or a booked service covering the session", async () => {
+  const d = db("owner"),
+    prog = doc(d, "events/example/shared/programme");
+  const version = (await getDoc(prog)).data().version;
+  for (const evidence of [
+    { roomIndex: 1, serviceIndex: -1 },
+    { roomIndex: 3, serviceIndex: -1 },
+    { roomIndex: 1, serviceIndex: 0 },
+  ]) {
+    const b = writeBatch(d);
+    b.update(prog, { version: version + 1 });
+    b.update(doc(d, "events/example/requests/real-session"), {
+      status: "Confirmed",
+      sessionIndex: 3,
+      evidence,
+    });
+    await assertFails(b.commit());
+  }
 });
