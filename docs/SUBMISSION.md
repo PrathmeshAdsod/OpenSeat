@@ -1,49 +1,51 @@
-# OpenSeat
+# OpenSeat | Adaptive Event Management
 
-**Tagline**  
-A private event companion that checks whether the next room, time and service plan will still work for each attendee.
+Build the programme, coordinate service providers and give attendees a private plan that updates when the venue changes.
 
-**Platform**  
-Web / Chrome. [Watch the public demonstration](https://www.youtube.com/watch?v=61-5qOKczUE) · [Try the app](https://openseat-forum-2026.web.app) · [Source](https://github.com/PrathmeshAdsod/OpenSeat) · [Judge access](JUDGING.md)
+[Watch the three-minute demo](https://www.youtube.com/watch?v=oTb4amfzIdE) · [Open the live app](https://openseat-forum-2026.web.app) · [Inspect the source](https://github.com/PrathmeshAdsod/OpenSeat)
 
-## Inspiration
+## An event schedule can change faster than the team can coordinate
 
-Imagine a robotics lab for sixty people. Its room closes an hour before the session. The organizer can send everyone a new room number. But can the speaker make the slot? Will the captions be there? Can an attendee who needs extra time get there from the previous session?
+At 11:30, forty people are due in Atlas Hall for a design workshop. Then the venue announces an electrical inspection. The producer can change the room on the programme in a minute. The harder questions belong to different people. Can the speaker keep the slot? Is the projection cart available? Can an attendee still reach the workshop and use the entrance they were promised?
 
-OpenSeat connects the people making that decision with the people living through it. An attendee can plan privately and ask for one specific accommodation. The operations team can see what it has promised, check the alternatives and publish a move.
+## What OpenSeat does
 
-## What it does
+OpenSeat gives those people one shared programme. An organizer builds it from rooms, speakers, services and sessions. Providers agree to coverage. Attendees save a personal itinerary and can ask the team for a specific accommodation. When the venue changes, the organizer compares feasible moves and publishes one. Each attendee’s browser then checks how the change affects their own day.
 
-An organizer creates an event and invites attendees, venue staff and service providers. Attendees describe what they need, review the interpretation locally, and save a personal itinerary. A request shares the selected facility and session with the event team. A provider can propose revised service hours. Organizers review commitments and operational messages, compare feasible schedules, and publish a confirmed change. The attendee’s browser checks its own plan again.
+![City Design Forum programme with three sessions, workshop times and room assignments](https://raw.githubusercontent.com/PrathmeshAdsod/OpenSeat/main/docs/screenshots/city-design-programme.jpg)
 
-## Why hybrid AI
+## Who OpenSeat is for
 
-A personal note may contain details an attendee would never put on a registration form. Firebase AI Logic runs a structured Gemini Nano interpretation in a network-blocked browser frame using `ONLY_ON_DEVICE`. Attendees can correct every field. A manual form covers devices without the model.
+- **The event producer** is the intended customer. A producer running a multi-room conference or workshop day needs to know which moves the team can deliver.
+- **The venue or AV provider** knows where a portable service can be and for how long. They can propose hours for an assigned service. An organizer accepts them before the scheduler relies on them.
+- **The attendee** needs a workable day. They can keep their interests, access preferences and transition time on their device, and choose which request to share with the team.
 
-A venue message has a different audience. The organizer can inspect the shared records and ask cloud Gemini, through `ONLY_IN_CLOUD`, to identify affected facilities, missing confirmations and explicit closure windows. An exact source quote accompanies each proposed restriction. The organizer selects which ones to apply. The scheduling engine evaluates the resulting room, equipment, speaker, capacity and accommodation constraints.
+## Inside City Design Forum, one event through three accounts
 
-## What we built during the hackathon
+The film follows an organizer creating a private event, a technician extending projection-cart coverage and an attendee saving *Designing walkable streets*. Atlas Hall closes. River Studio fits forty people at the original time. After the organizer publishes, the attendee’s open itinerary shows **River Studio, previously Atlas Hall**, alongside the 11:30 start and confirmed step-free access.
 
-We built the web application, account and event onboarding, permissioned service-provider workflows, local preference interpreter, cloud operational interpreter, weighted itinerary planner, conflict and resolution engine, Firebase deployment, isolated judge workspaces and original filmed scenario. The project started from an empty workspace. Clearframe informed the Firebase setup and device qualification approach. Details of prior work and third-party components appear in the notices. [Component disclosures](../THIRD_PARTY.md)
+City Design Forum is a fictional event entered through three accounts in the production build using Firebase emulators. The film identifies the separate hosted recordings of the two AI calls and the editable Assembly Forum judge workspace.
 
-## What we learned
+![Recorded handoff from the organizer publishing a room change to the attendee seeing River Studio](https://raw.githubusercontent.com/PrathmeshAdsod/OpenSeat/main/docs/screenshots/organizer-attendee-handoff.gif)
 
-A valid JSON response can still describe the wrong attendee. In an early device run the model selected facilities the note never mentioned. We added evidence checks before showing the draft and tested again, including with the network disconnected. Another test caught a portable captioning desk following a session into a room that already supplied captions. Letting the scheduler release the redundant booking recovered a feasible move. [Verification](VERIFICATION.md)
+## Why OpenSeat uses both on-device and cloud AI
 
-## Built with
+A private attendee note and a shared venue notice have different audiences. On compatible desktop Chrome devices, Firebase AI Logic interprets the private note on device. The attendee reviews the draft before saving and can also enter every preference manually. For a venue notice, the organizer previews the shared context sent to cloud Gemini. A proposed restriction includes the exact source words so the organizer can check the room and hours before accepting it.
 
-Firebase AI Logic, Gemini Nano, cloud Gemini, Firebase Authentication, Firestore, Firebase App Check with reCAPTCHA Enterprise, Firebase Hosting, React, Vite, Zod and Playwright.
+![The two Firebase AI Logic routes and the organizer's publishing decision](https://raw.githubusercontent.com/PrathmeshAdsod/OpenSeat/main/docs/screenshots/hybrid-ai-data-flow.png)
 
-## Demonstration assets
+## How OpenSeat decides whether a move works
 
-The narrated film follows a fictional event using real hosted interactions. The English script and chapter order are in the [film storyboard](../scripts/film/story.json). The [English captions](../delivery/OpenSeat-English.srt) and [cover](../delivery/OpenSeat-cover.jpg) accompany the master.
+The scheduler checks room capacity and occupancy, speaker hours, equipment bookings, closures and confirmed access requests. The organizer can inspect rejected alternatives. A Firestore transaction checks the latest programme revision before publishing the change. The attendee’s browser reassesses the saved day locally, including time between sessions. [Architecture and code](https://github.com/PrathmeshAdsod/OpenSeat/blob/main/docs/ARCHITECTURE.md)
 
-| Gallery image | Caption |
-| --- | --- |
-| [Programme](screenshots/programme.png) | An attendee browses the sample event’s published sessions and confirmed facilities. |
-| [Private interpretation](screenshots/private-review.png) | Firebase AI Logic returns an on-device draft for the attendee to review. |
-| [Cloud interpretation](screenshots/cloud-review.png) | The organizer checks cloud Gemini’s source-grounded availability window. |
-| [Resolution comparison](screenshots/resolution.png) | The scheduler compares feasible moves before the organizer publishes. |
+## What we tested and what we learned
 
-The commercial hypothesis is organizer-paid access for professional event teams, with free attendee participation. The sample conference is fictional. Customer acquisition, retention and willingness to pay remain open questions.
+Two organizers adding different records at the same time exposed a lost-update risk. Independent additions now use the latest revision, and an editor sees an explicit conflict when someone else has changed the same room. The release passed nine scheduling and domain tests, nine Firestore rules tests and nine Chrome journeys. The browser journeys ran against emulators and the hosted app. In separate live AI checks, two private notes returned an on-device result, including one offline. A new organizer account also reviewed and saved a cloud-extracted closure. [Test results and reproduction steps](https://github.com/PrathmeshAdsod/OpenSeat/blob/main/docs/VERIFICATION.md)
 
+## What comes next for OpenSeat
+
+The next milestone is a pilot with a producer at a single-day, multi-room event. We want to measure the time from a venue notice to a published move, count confirmed commitments that survive a change, and ask affected attendees whether the revised plan worked. Those results would guide the next investment in provider coordination and accessible planning.
+
+## Try OpenSeat as an organizer or attendee
+
+Choose **Create an account** to build a private event from scratch, or **Sign in** to return to yours. To evaluate an existing programme, choose **Explore sample event**, then **Venue & team → Open participant pass**. Keep the two tabs side by side, publish a move and watch the attendee’s itinerary update. Each sample is an isolated, editable event with real permissions and persistence. [Launch OpenSeat](https://openseat-forum-2026.web.app) · [Step-by-step judge walkthrough](https://github.com/PrathmeshAdsod/OpenSeat/blob/main/docs/JUDGING.md)

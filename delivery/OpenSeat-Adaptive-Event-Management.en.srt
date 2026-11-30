@@ -1,0 +1,320 @@
+1
+00:00:00,310 --> 00:00:03,380
+OpenSeat is an adaptive
+event management platform.
+
+2
+00:00:03,380 --> 00:00:05,600
+An organizer builds the programme,
+
+3
+00:00:05,600 --> 00:00:07,800
+service providers coordinate coverage,
+
+4
+00:00:07,800 --> 00:00:09,680
+and attendees plan their own day.
+
+5
+00:00:09,880 --> 00:00:11,040
+When a room closes,
+
+6
+00:00:11,040 --> 00:00:13,460
+changing its name on a schedule is easy.
+
+7
+00:00:13,460 --> 00:00:15,260
+Finding a new room that fits the people
+
+8
+00:00:15,260 --> 00:00:16,800
+and equipment is harder.
+
+9
+00:00:17,590 --> 00:00:20,360
+Take one workshop. The
+producer books the room.
+
+10
+00:00:20,360 --> 00:00:21,890
+The technician brings the projector.
+
+11
+00:00:21,890 --> 00:00:24,080
+An attendee needs time to get there.
+
+12
+00:00:24,280 --> 00:00:25,620
+They share a programme.
+
+13
+00:00:25,620 --> 00:00:28,926
+What each person can see and
+change depends on their role.
+
+14
+00:00:29,716 --> 00:00:32,580
+Create an account or
+sign in with your email.
+
+15
+00:00:32,580 --> 00:00:35,100
+Here, the organizer
+creates City Design Forum
+
+16
+00:00:35,100 --> 00:00:36,672
+from an empty workspace.
+
+17
+00:00:36,872 --> 00:00:38,140
+In Venue and team,
+
+18
+00:00:38,140 --> 00:00:40,320
+they add each room's
+capacity and facilities,
+
+19
+00:00:40,320 --> 00:00:42,914
+then the hours each speaker is available.
+
+20
+00:00:43,704 --> 00:00:46,180
+Maya's workshop starts at eleven thirty.
+
+21
+00:00:46,180 --> 00:00:47,640
+The organizer books Atlas Hall
+
+22
+00:00:47,640 --> 00:00:50,534
+for forty people and
+reserves the projection cart.
+
+23
+00:00:50,734 --> 00:00:53,240
+OpenSeat checks the booking
+before publishing.
+
+24
+00:00:53,240 --> 00:00:56,540
+The workshop joins the
+morning and afternoon talks.
+
+25
+00:00:56,540 --> 00:00:59,784
+An invitation code opens this
+private event to the team.
+
+26
+00:01:00,574 --> 00:01:02,700
+The owner gives the
+technician a provider role
+
+27
+00:01:02,700 --> 00:01:04,420
+and assigns the cart.
+
+28
+00:01:04,420 --> 00:01:06,120
+From a separate account, the technician
+
+29
+00:01:06,120 --> 00:01:08,424
+proposes coverage until three.
+
+30
+00:01:08,624 --> 00:01:10,400
+The organizer accepts.
+
+31
+00:01:10,400 --> 00:01:11,940
+Future bookings can now be checked
+
+32
+00:01:11,940 --> 00:01:13,644
+against those agreed hours.
+
+33
+00:01:14,435 --> 00:01:16,420
+An attendee joins, searches for the workshop
+
+34
+00:01:16,420 --> 00:01:18,400
+and opens its details.
+
+35
+00:01:18,400 --> 00:01:20,720
+They want design sessions, step-free access
+
+36
+00:01:20,720 --> 00:01:22,699
+and fifteen minutes between talks.
+
+37
+00:01:22,899 --> 00:01:25,680
+On compatible devices, Firebase AI Logic
+
+38
+00:01:25,680 --> 00:01:28,860
+uses Gemini Nano to draft
+preferences locally.
+
+39
+00:01:28,860 --> 00:01:31,360
+Here's a hosted recording of that result.
+
+40
+00:01:31,360 --> 00:01:34,000
+In our event, the attendee
+uses the manual fields
+
+41
+00:01:34,000 --> 00:01:36,222
+and saves a personal itinerary.
+
+42
+00:01:36,422 --> 00:01:39,640
+They choose to share one facility
+request for this workshop.
+
+43
+00:01:39,640 --> 00:01:41,360
+The organizer confirms it.
+
+44
+00:01:41,360 --> 00:01:43,138
+The original note stays private.
+
+45
+00:01:43,928 --> 00:01:46,220
+The technician reports
+an electrical inspection
+
+46
+00:01:46,220 --> 00:01:47,240
+at Atlas Hall.
+
+47
+00:01:47,240 --> 00:01:49,840
+Personal notes belong on the device,
+
+48
+00:01:49,840 --> 00:01:52,944
+but a venue closure needs
+to reach the operations team.
+
+49
+00:01:53,144 --> 00:01:55,840
+Here's a cloud review
+recorded on the hosted app.
+
+50
+00:01:55,840 --> 00:01:58,720
+The organizer inspects the shared context.
+
+51
+00:01:58,720 --> 00:02:00,660
+Gemini identifies Tide Studio
+
+52
+00:02:00,660 --> 00:02:03,358
+and quotes the venue's exact closure window.
+
+53
+00:02:03,558 --> 00:02:04,960
+The organizer checks the source
+
+54
+00:02:04,960 --> 00:02:07,551
+and chooses which restriction to apply.
+
+55
+00:02:08,341 --> 00:02:09,900
+Back at City Design Forum,
+
+56
+00:02:09,900 --> 00:02:12,640
+the organizer records
+the Atlas Hall closure.
+
+57
+00:02:12,640 --> 00:02:16,180
+OpenSeat checks other rooms
+and times against capacity,
+
+58
+00:02:16,180 --> 00:02:19,487
+speaker hours, service bookings
+and confirmed requests.
+
+59
+00:02:19,687 --> 00:02:22,900
+River Studio fits forty
+people at the original time.
+
+60
+00:02:22,900 --> 00:02:25,212
+The organizer selects it and publishes.
+
+61
+00:02:26,002 --> 00:02:28,100
+Watch the attendee's open itinerary.
+
+62
+00:02:28,100 --> 00:02:29,760
+The workshop now says River Studio,
+
+63
+00:02:29,760 --> 00:02:31,800
+previously Atlas Hall.
+
+64
+00:02:31,800 --> 00:02:35,031
+The time and confirmed step-free
+access are still visible.
+
+65
+00:02:35,231 --> 00:02:37,620
+The change appears in event history.
+
+66
+00:02:37,620 --> 00:02:39,600
+The attendee can reopen
+their cached programme
+
+67
+00:02:39,600 --> 00:02:41,795
+and saved itinerary offline.
+
+68
+00:02:42,585 --> 00:02:44,320
+Start your own event at OpenSeat.
+
+69
+00:02:44,320 --> 00:02:47,560
+To explore first, choose
+Explore sample event.
+
+70
+00:02:47,560 --> 00:02:49,600
+Assembly Forum is a fictional programme
+
+71
+00:02:49,600 --> 00:02:51,863
+in a private, editable workspace.
+
+72
+00:02:52,063 --> 00:02:55,140
+Open its participant pass
+to try the attendee view.
+
+73
+00:02:55,140 --> 00:02:57,020
+Run the programme, coordinate the team,
+
+74
+00:02:57,020 --> 00:02:59,320
+and give people a plan they can use.

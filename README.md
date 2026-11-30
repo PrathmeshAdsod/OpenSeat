@@ -1,10 +1,22 @@
-# OpenSeat
+# OpenSeat | Adaptive Event Management
 
-OpenSeat helps event organizers keep accessibility commitments when a schedule changes. When a room closes, an organizer can find a move that fits the speaker, audience and promised services. Each attendee’s browser checks the revised programme against their own saved day.
+OpenSeat helps multi-room event teams build a programme and keep it workable as the day changes. The producer manages the rooms and speakers, service providers coordinate coverage, and attendees keep a private itinerary. When a room closes, the team can publish a feasible move and the people affected can see exactly what changed.
 
-**[Open OpenSeat](https://openseat-forum-2026.web.app) · [Try the judge walkthrough](docs/JUDGING.md) · [See verification](docs/VERIFICATION.md) · [View on Devpost](https://devpost.com/software/openseat-d80b1z)**
+**[Watch the 2:59 demo](https://www.youtube.com/watch?v=oTb4amfzIdE) · [Open the live app](https://openseat-forum-2026.web.app) · [Try the judge walkthrough](docs/JUDGING.md) · [Read the Devpost entry](https://devpost.com/software/openseat-d80b1z)**
 
-![OpenSeat event discovery](docs/screenshots/discovery.png)
+[![OpenSeat adaptive event management film cover](delivery/OpenSeat-Adaptive-Event-Management-cover.jpg)](https://www.youtube.com/watch?v=oTb4amfzIdE)
+
+## What OpenSeat does
+
+| Who | What they can do |
+| --- | --- |
+| Event producer | Create a private event, build the programme, invite the team, review requests and publish a validated room or time change. |
+| Venue or service provider | Report a disruption and propose coverage for an assigned service. The organizer reviews the proposed hours. |
+| Attendee | Join by invitation, review the programme, save a personal itinerary and choose which accommodation request to share. |
+
+In the film, *Designing walkable streets* moves from Atlas Hall to River Studio. The organizer keeps the projection cart booked for 11:30. In a separate account, the attendee sees the previous room, the new room and the confirmed step-free access on the same ticket. [English transcript](delivery/OpenSeat-Adaptive-Event-Management-script.md) · [Timed captions](delivery/OpenSeat-Adaptive-Event-Management.en.srt)
+
+![City Design Forum organizer-to-attendee handoff](docs/screenshots/organizer-attendee-handoff.gif)
 
 ## Run your own event
 
@@ -13,22 +25,18 @@ OpenSeat helps event organizers keep accessibility commitments when a schedule c
 3. The attendee chooses **Join with a code**, signs in or registers, sets a display name and opens the shared programme. They can plan privately, save sessions and share a specific accommodation request. Updates arrive through Firestore. **My events** reopens the workspace after sign-out and sign-in.
 4. In **Operations**, confirm a request, review an operational message or assign a provider. When a room closes, compare the feasible alternatives and publish the move. An affected attendee’s ticket shows the new details, previous room when known, and available accommodations.
 
-## Explore Assembly Forum
+## Try the judge workspace
 
 - Choose **Explore sample event** for an isolated, editable copy of Assembly Forum. It contains eight fictional sessions, four rooms, five speakers and a captioning service. Use **Venue & team → Open participant pass** to enter the same event through a separate attendee identity.
 - A guest can choose **My events → Create a permanent account** to attach an email and password to the same Firebase identity and keep their existing workspaces.
 - Open **Private preferences** to interpret a note locally or enter your preferences manually. Review the proposed fields and save. **My itinerary** evaluates confirmed facilities, topic fit, available hours and transition time.
 - Under **Operations**, organizers can review requests, interpret venue messages with cloud Gemini, compare feasible moves and publish. Providers can submit updates and propose coverage for their assigned services.
 
-### Follow one room change
+Keep the organizer and participant passes open side by side to see one action propagate to the other account. Assembly Forum is fictional. Every visitor gets an editable copy with its own memberships and event data. [Guided walkthrough](docs/JUDGING.md)
 
-W3C’s accessible-event guidance asks organizers to allow enough time to move between rooms and coordinate with captioners. Those commitments can change whether someone can attend the next session. [W3C accessibility guidance for events](https://www.w3.org/WAI/teach-advocate/accessible-presentations/)
+## Architecture and data flow
 
-In the hosted walkthrough, an attendee saved the robotics session and shared a caption request. The organizer confirmed it, reviewed a closure at Tide Studio and moved the session to North Gallery. The attendee’s open pass showed the new room, the previous room and the caption confirmation together. To see the handoff in your own copy, keep the organizer and participant passes open side by side. [Walkthrough](docs/JUDGING.md) · [Recorded verification](docs/VERIFICATION.md)
-
-![Attendee pass for Robotics in public life at 11:30 in North Gallery, previously Tide Studio, with live captions confirmed](docs/screenshots/itinerary.png)
-
-## How to inspect the implementation
+![On-device and cloud inference from input to human review and publication](docs/screenshots/hybrid-ai-data-flow.png)
 
 | Product decision | Implementation and evidence |
 | --- | --- |
@@ -37,7 +45,13 @@ In the hosted walkthrough, an attendee saved the robotics session and shared a c
 | Check a feasible move | The scheduling engine checks occupancy, speaker and service hours, capacity, explicit closures and confirmed requests. The personal planner uses weighted interval scheduling. [Engine](src/domain.js) · [Tests](tests/domain.test.js) |
 | Publish across accounts | Firebase Auth identifies members. Firestore rules enforce role permissions, facility evidence on confirmation and atomic service acceptance. Transactions handle concurrent edits. [Rules](firestore.rules) · [Transactions](src/backend.js) · [Browser journeys](tests/browser) |
 
-[Architecture and trust boundaries](docs/ARCHITECTURE.md) · [Original demonstration film](https://www.youtube.com/watch?v=61-5qOKczUE) · [Submission materials](docs/SUBMISSION.md)
+[Architecture and trust boundaries](docs/ARCHITECTURE.md) · [Submission story](docs/SUBMISSION.md)
+
+## Verification
+
+The November 30 release passed nine domain tests, nine Firestore rules tests and nine Chrome journeys. The journeys covered local emulators and the public deployment, including registration, cross-account updates, concurrent edits and cached offline use. Separate hosted checks exercised on-device inference with the network disconnected and cloud inference from a new organizer account. [Results, qualifications and reproduction](docs/VERIFICATION.md) · [CI workflow](.github/workflows/verify.yml)
+
+The City Design Forum scenes use the production build with three accounts on Firebase emulators. The film labels the hosted AI recordings and the hosted Assembly Forum judge workspace. All event records shown were created for demonstration.
 
 ## Run locally
 
@@ -75,4 +89,3 @@ To host your own instance:
 Each workspace covers one event day in the venue’s local time. The shared programme has a 160-record limit per collection inside its versioned document and is subject to Firestore’s document-size limit. Local preference extraction supports English. Cached programmes and saved preferences are accessible to someone who controls the same unlocked browser profile. Sign out to clear that account’s OpenSeat device data.
 
 OpenSeat’s source and original project materials use the [Apache 2.0 license](LICENSE). See [third-party notices](THIRD_PARTY.md).
-
