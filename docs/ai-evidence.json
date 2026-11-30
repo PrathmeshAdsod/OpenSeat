@@ -1,0 +1,39 @@
+{
+  "origin": "https://openseat-forum-2026.web.app",
+  "checkedAt": "2026-11-30T03:40:14.786Z",
+  "privateCases": [
+    {
+      "source": "ON_DEVICE",
+      "offline": false,
+      "input": "I need live captions and fifteen minutes between sessions. I am interested in robotics.",
+      "required": [
+        " Live captions"
+      ],
+      "preferred": [],
+      "gap": "15",
+      "topics": "robotics",
+      "cloudGenerationRequests": 0
+    },
+    {
+      "source": "ON_DEVICE",
+      "offline": true,
+      "input": "I require step-free access. I prefer a quiet space. Give me twenty minutes between sessions and focus on design.",
+      "required": [
+        " Step-free access"
+      ],
+      "preferred": [
+        " Quiet space"
+      ],
+      "gap": "20",
+      "topics": "design",
+      "cloudGenerationRequests": 0
+    }
+  ],
+  "cloud": {
+    "source": "IN_CLOUD",
+    "summary": "Tide Studio is closed for ventilation repairs from 11:15 to 12:45 (675 to 765 minutes), which conflicts with the 'robots' session scheduled there from 690 to 740. Confirmation is also needed for the robotics lab room allocation.",
+    "proposals": "Unavailable windows to apply\nTide Studio · 11:15 – 12:45\nTide Studio will be closed for ventilation repairs from 11:15 to 12:45."
+  },
+  "browserVersion": "158.0.8127.37",
+  "availability": "available"
+}

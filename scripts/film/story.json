@@ -1,0 +1,64 @@
+[
+  {
+    "key": "intro",
+    "chapter": "Assembly Forum",
+    "heading": "The room just closed.",
+    "lines": [
+      "At eleven thirty, sixty people are due in Tide Studio for a robotics lab. Then the venue closes the room.",
+      "Moving the chairs is the easy part. Will the captions move too?"
+    ]
+  },
+  {
+    "key": "private",
+    "chapter": "The attendee",
+    "heading": "A plan that stays private.",
+    "lines": [
+      "Meet River. They want to hear about robotics, need live captions, and want fifteen minutes between sessions.",
+      "In OpenSeat, Gemini Nano reads that note on River’s device. River reviews the interpretation, then saves it. The organizer never receives the original note."
+    ]
+  },
+  {
+    "key": "plan",
+    "chapter": "The attendee",
+    "heading": "A day that actually fits.",
+    "lines": [
+      "The personal itinerary checks confirmed facilities and leaves room between talks.",
+      "For the robotics lab, River shares one specific request: live captions. The organizer can confirm it. River’s interests and private note stay on their device."
+    ]
+  },
+  {
+    "key": "inbox",
+    "chapter": "The venue",
+    "heading": "A message changes the day.",
+    "lines": [
+      "Back at the desk, the venue sends a message. Tide Studio will close for ventilation repairs.",
+      "The organizer chooses to send the operational message and shared programme to cloud Gemini. It identifies the affected room and time window, quotes the source, and flags what still needs confirmation."
+    ]
+  },
+  {
+    "key": "resolve",
+    "chapter": "The organizer",
+    "heading": "Keep the promise.",
+    "lines": [
+      "The organizer applies the reviewed closure. OpenSeat checks rooms, speaker hours, bookings, capacity and the confirmed caption request.",
+      "North Gallery can host the lab at the same time. Other options fail the checks. The organizer reviews the alternatives and publishes the move."
+    ]
+  },
+  {
+    "key": "replan",
+    "chapter": "Back with River",
+    "heading": "One change reaches everyone.",
+    "lines": [
+      "In River’s separate account, the saved itinerary flags the move to North Gallery. Their transition time and caption requirement still fit.",
+      "River can take the saved programme offline. And any organizer can create their own event, invite a team and run the same workflow."
+    ]
+  },
+  {
+    "key": "end",
+    "chapter": "OpenSeat",
+    "heading": "Make events adapt to people.",
+    "lines": [
+      "Private planning on the device. Shared decisions at the event. Make events adapt to people, with OpenSeat."
+    ]
+  }
+]

@@ -1,0 +1,68 @@
+1
+00:00:00,188 --> 00:00:06,758
+At eleven thirty, sixty people are due in Tide Studio for a robotics
+lab. Then the venue closes the room.
+
+2
+00:00:07,033 --> 00:00:10,565
+Moving the chairs is the easy part. Will the captions move too?
+
+3
+00:00:11,237 --> 00:00:17,402
+Meet River. They want to hear about robotics, need live captions, and
+want fifteen minutes between sessions.
+
+4
+00:00:17,677 --> 00:00:28,386
+In OpenSeat, Gemini Nano reads that note on River’s device. River
+reviews the interpretation, then saves it. The organizer never
+receives the original note.
+
+5
+00:00:29,057 --> 00:00:33,856
+The personal itinerary checks confirmed facilities and leaves room
+between talks.
+
+6
+00:00:34,132 --> 00:00:44,375
+For the robotics lab, River shares one specific request: live
+captions. The organizer can confirm it. River’s interests and private
+note stay on their device.
+
+7
+00:00:45,046 --> 00:00:50,549
+Back at the desk, the venue sends a message. Tide Studio will close
+for ventilation repairs.
+
+8
+00:00:50,824 --> 00:01:03,422
+The organizer chooses to send the operational message and shared
+programme to cloud Gemini. It identifies the affected room and time
+window, quotes the source, and flags what still needs confirmation.
+
+9
+00:01:04,093 --> 00:01:13,010
+The organizer applies the reviewed closure. OpenSeat checks rooms,
+speaker hours, bookings, capacity and the confirmed caption request.
+
+10
+00:01:13,285 --> 00:01:21,988
+North Gallery can host the lab at the same time. Other options fail
+the checks. The organizer reviews the alternatives and publishes the
+move.
+
+11
+00:01:22,659 --> 00:01:31,085
+In River’s separate account, the saved itinerary flags the move to
+North Gallery. Their transition time and caption requirement still
+fit.
+
+12
+00:01:31,360 --> 00:01:39,263
+River can take the saved programme offline. And any organizer can
+create their own event, invite a team and run the same workflow.
+
+13
+00:01:39,934 --> 00:01:46,333
+Private planning on the device. Shared decisions at the event. Make
+events adapt to people, with OpenSeat.

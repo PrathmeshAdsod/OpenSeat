@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.work/
+.env*
+!.env.example
+.firebase/
+*-debug.log*
+test-results/
+playwright-report/
+*.mp4
+*.webm
+
