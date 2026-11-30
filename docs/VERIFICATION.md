@@ -20,6 +20,8 @@ A hosted test initially caught a room being saved just before another tab submit
 
 ## Real AI qualification
 
+A second cloud run began with a new email account and a private, empty event. The test created a uniquely named room, typed a maintenance message, checked Gemini’s exact quote and 14:10–14:55 window, approved it and reloaded the workspace. The published window was still present in Venue & team. These were deliberate QA inputs entered through the ordinary product. [Observed result](ordinary-cloud-evidence.json) · [Reproducible browser qualification](../scripts/qualify-event-cloud.mjs)
+
 The hosted operational message produced an SDK source of **IN_CLOUD** and a Tide Studio closure from 11:15 to 12:45 with a matching excerpt. The local path used a dedicated Chrome 158 profile configured for the Gemma 4 built-in AI component. Both private calls returned **ON_DEVICE**. During those calls the harness observed zero cloud generation requests. The offline result also rules out a successful network dependency for that run.
 
 | Note | Confirmed after reviewing the returned draft |
@@ -34,6 +36,7 @@ The initial ungrounded extraction over-selected facilities. The final implementa
 - `npm test` runs deterministic scheduling, reassessment, references and preference-grounding tests.
 - `npm run test:rules` starts a rules emulator. It checks private programme reads, role escalation, status transitions, withdrawal, provider assignments, request fields and the revision guard. Use a dedicated emulator project.
 - `npm run test:e2e` runs the Chrome journeys on localhost. Set `OPENSEAT_URL` to test the hosted app. The suite creates fresh accounts and events. Set `OPENSEAT_CAPTURE=1` for gallery captures.
+- `node scripts/qualify-event-cloud.mjs` creates a private event on the configured hosted origin and makes a real cloud request. It writes the observed result in `.work/ordinary-cloud-evidence.json`.
 - `node scripts/qualify-ai.mjs` launches installed desktop Chrome with a dedicated profile. Set `OPENSEAT_CHROME` and `OPENSEAT_CHROME_PROFILE` for a different executable or prepared model profile. Follow Chrome’s model setup, close that profile before testing and allow the model to finish downloading. The harness writes observed results to ignored `.work/ai-evidence.json`. Hosted App Check remains enabled during these tests.
 
 The normal Chrome automation profile also exercised the manual preference path. Local Chrome model availability depends on hardware, installation and download state. Model identity is based on the provisioned Chrome component. The Firebase runtime response exposes inference source.

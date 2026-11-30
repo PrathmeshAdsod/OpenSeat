@@ -25,7 +25,7 @@ OpenSeat helps event organizers keep accessibility commitments when a schedule c
 | Product decision | Implementation and evidence |
 | --- | --- |
 | Keep attendee notes private | A network-blocked frame calls Firebase AI Logic with `ONLY_ON_DEVICE`. An editable form works without a local model. [Device code](src/device.js) · [Recorded real runs](docs/ai-evidence.json) |
-| Interpret a shared venue update | The organizer reviews the shared context before a separate `ONLY_IN_CLOUD` call. Proposed windows include a source quote for human review. [Cloud code](src/intelligence.js) |
+| Interpret a shared venue update | The organizer reviews the shared context before a separate `ONLY_IN_CLOUD` call. Proposed windows include a source quote for human review. [Cloud code](src/intelligence.js) · [New-account cloud qualification](docs/ordinary-cloud-evidence.json) |
 | Check a feasible move | The scheduling engine checks occupancy, speaker and service hours, capacity, explicit closures and confirmed requests. The personal planner uses weighted interval scheduling. [Engine](src/domain.js) · [Tests](tests/domain.test.js) |
 | Publish across accounts | Firebase Auth identifies members. Firestore rules enforce role permissions, facility evidence on confirmation and atomic service acceptance. Transactions handle concurrent edits. [Rules](firestore.rules) · [Transactions](src/backend.js) · [Browser journeys](tests/browser) |
 
