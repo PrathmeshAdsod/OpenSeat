@@ -299,11 +299,11 @@ export function Landing({
               <h2>How OpenSeat works</h2>
               <a
                 className="link filmLink"
-                href="https://www.youtube.com/watch?v=61-5qOKczUE"
+                href="https://www.youtube.com/watch?v=oTb4amfzIdE"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Watch the walkthrough (1:47) <ArrowUpRight size={16} />
+                Watch the 3-minute demo <ArrowUpRight size={16} />
               </a>
             </div>
             <div>
