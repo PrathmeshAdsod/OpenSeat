@@ -12,6 +12,8 @@ Tests ran on November 30, 2026. Hosted checks used [the public Firebase Hosting 
 | Accessible interaction | Chrome at a 390 px viewport reached the skip link, focused main content, opened registration, focused the email field and closed the modal with Escape. An automated axe scan of the landing page reported zero violations under the WCAG 2 A/AA and 2.1 AA tags tested. Other pages and assistive technologies require further assessment. |
 | Dependencies | The audited npm dependency tree returned zero known advisories during this release. This is a point-in-time dependency check. |
 
+The release passed six deterministic tests, seven Firestore authorization tests and five Chrome journeys. All five browser journeys ran against both the emulators and the hosted site. The account-return journey verified signed-out login and reopening a renamed event. Discovery listing and removal were additionally exercised in the local emulator. Firestore App Check enforcement and the cloud AI authenticated-request requirement were enabled. The Firebase browser key was restricted to the two Hosting origins and six required services.
+
 ## Real AI qualification
 
 The hosted operational message produced an SDK source of **IN_CLOUD** and a Tide Studio closure from 11:15 to 12:45 with a matching excerpt. The local path used a dedicated Chrome 158 profile configured for the Gemma 4 built-in AI component. Both private calls returned **ON_DEVICE**. During those calls the harness observed zero cloud generation requests. The offline result also rules out a successful network dependency for that run.

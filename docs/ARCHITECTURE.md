@@ -10,7 +10,7 @@ An attendee can share an account reference, one session ID and one facility enum
 
 ## Shared interpretation
 
-Only the organizer’s explicit **Analyze in cloud** action initiates `ONLY_IN_CLOUD` inference. The message and visible projection of event records are the complete domain inputs. AI identifies conflicts, missing confirmations and candidate unavailable windows. A strict parser checks each proposed record ID, time interval and exact source quote. Organizers select the windows to commit. AI output has no database authority. The default cloud model is Gemini 3.5 Flash-Lite. [Cloud runtime](../src/intelligence.js) · [Firebase inference source and modes](https://firebase.google.com/docs/ai-logic/hybrid/web/configuration-options)
+Only the organizer’s explicit **Analyze in cloud** action initiates `ONLY_IN_CLOUD` inference. The message and visible projection of event records are the complete domain inputs. AI identifies conflicts, missing confirmations and candidate unavailable windows. A strict parser checks each proposed record ID, time interval and exact source quote. Organizers select the windows to commit. AI output has no database authority. The hosted AI endpoint requires Firebase Authentication. The default cloud model is Gemini 3.5 Flash-Lite. [Cloud runtime](../src/intelligence.js) · [Firebase inference source and modes](https://firebase.google.com/docs/ai-logic/hybrid/web/configuration-options)
 
 ## Scheduling and synchronization
 

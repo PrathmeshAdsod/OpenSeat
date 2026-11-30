@@ -297,6 +297,14 @@ export function Landing({
               <br />
               Room for difference.
             </h2>
+            <a
+              className="link filmLink"
+              href="https://www.youtube.com/watch?v=61-5qOKczUE"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch the walkthrough (1:47) <ArrowUpRight size={16} />
+            </a>
           </div>
           <div>
             {[
